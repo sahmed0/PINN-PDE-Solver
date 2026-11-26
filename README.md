@@ -1,7 +1,7 @@
 # PINN PDE Solver — an evaluation-gated Azure ML pipeline
 
 [![CI](https://github.com/sahmed0/PINN-PDE-Solver/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sahmed0/PINN-PDE-Solver/actions/workflows/ci.yml)
-[![Nightly gate](https://github.com/sahmed0/PINN-PDE-Solver/actions/workflows/nightly.yml/badge.svg)](https://github.com/sahmed0/PINN-PDE-Solver/actions/workflows/nightly.yml)
+[![Model checks](https://github.com/sahmed0/PINN-PDE-Solver/actions/workflows/model-checks.yml/badge.svg?branch=main)](https://github.com/sahmed0/PINN-PDE-Solver/actions/workflows/model-checks.yml)
 
 > A physics-informed neural network that solves the 1D heat equation to **2.48 × 10⁻⁴**
 > mean relative L2 — measured on four interior diffusivities on a 100 x 100 grid against the
@@ -364,7 +364,7 @@ uv run --group mlops python mlops/gate.py --model-dir outputs/<weak-run-dir>   #
 
 ```
 PDE-solver/
-├─ .github/           # CI (pytest + ruff + frontend build) and nightly gate/accuracy workflows
+├─ .github/           # CI (pytest + ruff + frontend build) and weekly gate/accuracy workflows
 ├─ python/
 │  ├─ pinn/           # PINN core (installable package): model, physics (residual/loss), training, analytical solution
 │  ├─ mlops/          # MLOps logic: train_entry, gate, test_set, serialization, score, logging_utils
@@ -406,7 +406,7 @@ The interesting parts of a project like this are the places where the obvious ch
 ## 7. Running it yourself
 
 **Local (no Azure needed):** the commands are in [Run it](#run-it) at the top. The slow accuracy
-regression test runs nightly rather than in the fast suite. To inspect runs, metrics and artifacts
+regression test runs weekly rather than in the fast suite. To inspect runs, metrics and artifacts
 after training:
 
 ```powershell
@@ -423,7 +423,7 @@ endpoint serving) lives in [mlops/README.md](mlops/README.md).
 
 - The Azure pipeline is **terminal-driven by design** – job submission is via the Azure ML CLI/SDK, not
   GitHub Actions. What GitHub Actions *does* cover: a push/PR **CI** workflow runs the offline test suite
-  (Azure mocked) plus ruff lint plus the frontend lint/build, and a scheduled **nightly** workflow retrains
+  (Azure mocked) plus ruff lint plus the frontend lint/build, and a scheduled **weekly** workflow retrains
   the deliberately-weak config and fails the build if the gate ever accepts it – so the rejection path stays
   provably alive, not just asserted once.
 - The online endpoint shown above was **deleted after the screenshots** – it is not running and not billing.

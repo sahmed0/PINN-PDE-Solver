@@ -1,12 +1,22 @@
-name: Nightly
+name: Model checks
 
-# Nightly proof that the rejection path is still alive: retrain the deliberately-weak
-# config on real (short) training and assert the evaluation gate REJECTS it. If the gate
-# ever starts passing the weak model, the gate is broken and this build must fail.
+# Proof that the rejection path is still alive: retrain the deliberately-weak config on
+# real (short) training and assert the evaluation gate REJECTS it. If the gate ever passes
+# the weak model, the gate is broken and this build must fail. Then run the slow
+# accuracy-regression test. Runs weekly and whenever the Python code or this file changes.
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "23 4 * * 1" # Mondays 04:23 UTC; off the hour to reduce GitHub's queue delay
+  push:
+    branches: [main]
+    paths:
+      - "python/**"
+      - ".github/workflows/model-checks.yml"
+  pull_request:
+    paths:
+      - "python/**"
+      - ".github/workflows/model-checks.yml"
   workflow_dispatch:
 
 jobs:
@@ -30,8 +40,10 @@ jobs:
         run: |
           if uv run python mlops/gate.py --model-dir outputs/ci-weak --output outputs/ci-weak/gate_result.json; then
             echo "::error::Gate PASSED the weak model - the rejection path is broken"; exit 1
-          else
-            echo "Gate correctly rejected the weak model"
           fi
+          # A crash also exits non-zero, so require a written verdict of "passed": false.
+          uv run python -c "import json, sys; r = json.load(open('outputs/ci-weak/gate_result.json')); sys.exit(r['passed'] is not False)" \
+            || { echo "::error::Gate did not record a rejection - it may have crashed"; exit 1; }
+          echo "Gate correctly rejected the weak model"
       - name: Accuracy-regression test (slow)
         run: uv run pytest -m slow

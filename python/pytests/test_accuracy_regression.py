@@ -6,7 +6,7 @@ a seeded, reduced-budget run must reach a mean relative-L2 below a fixed thresho
 so a regression that quietly wrecks convergence (a broken optimiser schedule, a bad
 loss change) fails the build instead of shipping.
 
-It is marked ``slow`` and runs in the nightly workflow, not the push CI job.
+It is marked ``slow`` and runs in the model-checks workflow, not the push CI job.
 """
 
 import jax.random as jr
